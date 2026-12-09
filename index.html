@@ -13,8 +13,15 @@
 <canvas id="c"></canvas>
 <div id="tint"></div>
 <div id="hud" class="hidden"></div>
-<div id="screen"></div>
+<div id="screen" class="on loading"><div class="title"><h1 class="logo small">COMMON</h1><p class="tag">Starting…</p></div></div>
+<div id="err"></div>
 <div id="cursor"></div>
+<script>
+// Show any startup or runtime failure on screen instead of a silent black page.
+window.reportProblem = function (m) { var e = document.getElementById('err'); if (e && e.childElementCount < 4) { var d = document.createElement('div'); d.textContent = 'Problem: ' + m; e.appendChild(d); } };
+window.addEventListener('error', function (e) { window.reportProblem((e.message || 'script failed to load') + (e.lineno ? ' (line ' + e.lineno + ')' : '')); }, true);
+window.addEventListener('unhandledrejection', function (e) { window.reportProblem(String((e.reason && e.reason.message) || e.reason)); });
+</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

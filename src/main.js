@@ -34,6 +34,7 @@ class Game {
     this.breakT = null; this.breakP = 0; this.cool = 0; this.tickAcc = 0; this.saveAcc = 0; this.unloadAcc = 0; this.regen = 0; this.hurtAcc = 0;
     this.fps = 60; this.last = performance.now();
     this.ui = new UI(this);
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); window.reportProblem && window.reportProblem('The graphics context was lost. Reload the page.'); });
     this.applySettings();
     this.bind();
     this.startTitle();
@@ -340,6 +341,10 @@ class Game {
   // ---------- frame ----------
   frame(now) {
     requestAnimationFrame((t) => this.frame(t));
+    try { this.step(now); } catch (e) { if (!this.failed) { this.failed = true; console.error(e); window.reportProblem && window.reportProblem(e.message || String(e)); } }
+  }
+
+  step(now) {
     const dt = Math.min(0.1, (now - this.last) / 1000);
     this.last = now; this.clock += dt;
     this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.05;

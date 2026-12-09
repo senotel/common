@@ -41,7 +41,7 @@ export const Storage = {
   async putChunk(id, key, blocks) { try { await req((await store('chunks', 'readwrite')).put(blocks.slice(), id + '|' + key)); } catch { mem.chunks.set(id + '|' + key, blocks.slice()); } },
 };
 
-export const DEFAULTS = { radius: 8, fov: 75, sens: 1, volume: 0.7, clouds: true, bob: true, debug: false, dayLength: 20 };
+export const DEFAULTS = { radius: 6, fov: 75, sens: 1, volume: 0.7, clouds: true, bob: true, debug: false, dayLength: 20 };
 export function loadSettings() {
   try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem('common-settings') || '{}')); } catch { return { ...DEFAULTS }; }
 }

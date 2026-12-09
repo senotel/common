@@ -95,6 +95,7 @@ export class UI {
   titleScreen() {
     this.screen.innerHTML = `<div class="title"><h1 class="logo">COMMON</h1><p class="tag">a world held in common</p>
       <div class="menu"><button data-a="worlds" class="primary">Play</button><button data-a="settings">Settings</button><button data-a="help">How to play</button></div>
+      ${matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches ? '<p class="note">Common needs a keyboard and mouse. It will load on a phone or tablet, but you will not be able to move or build.</p>' : ''}
       <footer>Common 0.1 &middot; single player</footer></div>`;
     this.back = 'title';
   }

@@ -88,3 +88,7 @@ kbd { font: inherit; background: #0e1214; border: 1px solid var(--edge); border-
 .recipe .ing { display: flex; gap: 8px; color: var(--dim); } .recipe .ing span { display: flex; align-items: center; gap: 2px; } .recipe .ing img { width: 18px; height: 18px; }
 .recipe.no { opacity: 0.42; }
 @media (max-width: 900px) { .panel.inv { flex-direction: column; } #invleft { width: auto; } }
+
+#err { position: fixed; left: 0; right: 0; top: 0; z-index: 50; font-size: 13px; pointer-events: none; }
+#err div { background: #a8342b; color: #fff; padding: 6px 12px; border-bottom: 1px solid #000; user-select: text; -webkit-user-select: text; }
+.note { margin-top: 14px; max-width: 420px; font-size: 13px; color: #ffe9a8; text-shadow: 0 1px 2px #000; line-height: 1.5; }
