@@ -88,7 +88,15 @@ class Game {
   pause() { if (this.state !== 'playing') return; this.state = 'paused'; this.saveGame(); this.keys.clear(); this.mouse.fill(false); this.ui.show('pause'); }
   resume() { this.state = 'playing'; this.ui.hide(); this.lock(); }
   respawn() { const p = this.player; [p.x, p.y, p.z] = this.spawn; p.vx = p.vy = p.vz = 0; p.health = 20; p.air = 10; p.fallPeak = p.y; this.state = 'loading'; this.ui.show('loading'); }
-  lock() { if (!this.noLock && canvas.requestPointerLock) { try { const r = canvas.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch { /* needs a gesture */ } } }
+  lock() {
+    if (this.noLock || this.locked) return;
+    const fail = () => { if (!this.locked && !this.noLock) { this.noLock = true; if (this.state === 'playing') this.ui.toast('Mouse capture is blocked here: move the mouse or use arrow keys to look'); } };
+    try {
+      if (!canvas.requestPointerLock) return fail();
+      const r = canvas.requestPointerLock();
+      if (r && r.catch) r.catch(() => { this.lockFails = (this.lockFails || 0) + 1; if (this.lockFails > 1) fail(); });
+    } catch { fail(); }
+  }
   unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
 
   openInventory(station) {
@@ -150,7 +158,7 @@ class Game {
     });
     window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (e.code === 'KeyW') this.dashW = false; });
     window.addEventListener('blur', () => { this.keys.clear(); this.mouse.fill(false); });
-    document.addEventListener('pointerlockerror', () => { this.noLock = true; this.ui.toast('Mouse capture is blocked here: move the mouse or use arrow keys to look'); });
+    document.addEventListener('pointerlockerror', () => { this.lockFails = (this.lockFails || 0) + 1; if (this.lockFails > 1) { this.noLock = true; this.ui.toast('Mouse capture is blocked here: move the mouse or use arrow keys to look'); } });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
       if (!this.locked && this.state === 'playing' && !this.noLock) this.pause();
