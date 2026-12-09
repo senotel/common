@@ -75,7 +75,7 @@ export class UI {
     if (L.hp !== hp) { L.hp = hp; this.elHealth.style.display = hp < 0 ? 'none' : ''; this.pips(this.elHealth, hp, 'hp'); }
     if (L.air !== air) { L.air = air; this.elAir.style.display = air < 0 ? 'none' : ''; this.pips(this.elAir, air, 'airp'); }
     if (g.invDirty) { g.invDirty = false; this.hotbar(); if (this.name === 'inventory') this.renderInventory(); }
-    const hint = g.locked || g.state !== 'playing' ? '' : 'Click to capture the mouse';
+    const hint = g.locked || g.noLock || g.state !== 'playing' ? '' : 'Click to capture the mouse';
     if (L.hint !== hint) { L.hint = hint; this.elHint.textContent = hint; }
   }
   toast(text) {
@@ -123,7 +123,7 @@ export class UI {
   }
   deadScreen() { this.panel('You blacked out', `<p class="dim">You wake at your starting point with everything you carried.</p><div class="menu"><button data-a="respawn" class="primary">Wake up</button><button data-a="quit">Save and quit</button></div>`); }
   helpScreen() {
-    const k = [['W A S D', 'Move'], ['Mouse', 'Look'], ['Space', 'Jump / swim up'], ['Ctrl or double-tap W', 'Sprint'], ['Shift', 'Sneak / fly down'], ['Double-tap Space', 'Fly (Creative)'],
+    const k = [['W A S D', 'Move'], ['Mouse or arrow keys', 'Look'], ['Space', 'Jump / swim up'], ['Ctrl or double-tap W', 'Sprint'], ['Shift', 'Sneak / fly down'], ['Double-tap Space', 'Fly (Creative)'],
       ['Left click', 'Break block'], ['Right click', 'Place block / use / eat'], ['Middle click', 'Pick block'], ['1–9 / wheel', 'Select hotbar slot'], ['E', 'Inventory and crafting'], ['F3', 'Debug info'], ['Esc', 'Pause']];
     this.panel('How to play', `<table class="keys">${k.map(([a, b]) => `<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('')}</table>
       <p class="dim">Survival: punch a tree for logs, turn them into planks and a workbench, then make tools. Right-click a workbench or kiln to use its recipes.</p>

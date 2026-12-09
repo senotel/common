@@ -135,7 +135,7 @@ class Game {
       const c = e.code;
       if (c === 'F3') { e.preventDefault(); this.settings.debug = !this.settings.debug; saveSettings(this.settings); return; }
       if (this.state === 'playing') {
-        if (c === 'Tab' || c === 'Space') e.preventDefault();
+        if (c === 'Tab' || c === 'Space' || c.startsWith('Arrow')) e.preventDefault();
         if (!e.repeat) {
           const now = performance.now();
           if (c === 'Space') { if (this.meta.mode === 'creative' && now - (this.lastSpace || 0) < 280) { this.player.flying = !this.player.flying; this.player.vy = 0; } this.lastSpace = now; }
@@ -150,6 +150,7 @@ class Game {
     });
     window.addEventListener('keyup', (e) => { this.keys.delete(e.code); if (e.code === 'KeyW') this.dashW = false; });
     window.addEventListener('blur', () => { this.keys.clear(); this.mouse.fill(false); });
+    document.addEventListener('pointerlockerror', () => { this.noLock = true; this.ui.toast('Mouse capture is blocked here: move the mouse or use arrow keys to look'); });
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
       if (!this.locked && this.state === 'playing' && !this.noLock) this.pause();
@@ -164,7 +165,7 @@ class Game {
     });
     window.addEventListener('mouseup', (e) => { this.mouse[e.button] = false; });
     document.addEventListener('mousemove', (e) => {
-      if (this.state !== 'playing' || !this.locked) return;
+      if (this.state !== 'playing' || !(this.locked || this.noLock)) return;
       const p = this.player, k = 0.0023 * this.settings.sens;
       p.yaw -= e.movementX * k;
       p.pitch = Math.max(-1.5607, Math.min(1.5607, p.pitch - e.movementY * k));
@@ -268,10 +269,12 @@ class Game {
     const p = this.player, w = this.world, k = this.keys;
     this.time += dt;
     const input = {
-      f: (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0),
-      s: (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0),
+      f: (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0),
+      s: (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0),
       jump: k.has('Space'), down: k.has('ShiftLeft') || k.has('ShiftRight'), sprint: k.has('ControlLeft') || this.dashW,
     };
+    p.yaw += ((k.has('ArrowLeft') ? 1 : 0) - (k.has('ArrowRight') ? 1 : 0)) * dt * 2.2;
+    p.pitch = Math.max(-1.56, Math.min(1.56, p.pitch + ((k.has('ArrowUp') ? 1 : 0) - (k.has('ArrowDown') ? 1 : 0)) * dt * 1.8));
     const wasWater = p.inWater;
     const ev = p.update(dt, input, w, !this.survival());
     if (p.inWater && !wasWater && Math.abs(p.vy) > 3) this.audio.splash();
